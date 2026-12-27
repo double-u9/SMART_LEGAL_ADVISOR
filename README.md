@@ -146,3 +146,9 @@ smart legal advisor/
 ---
 
 **⚖️ Disclaimer**: This is an AI assistant for legal reference only. Always consult a qualified lawyer for legal advice.
+
+## License
+
+Copyright (C) 2026 Mohammed Firas
+
+Licensed under the [GNU Affero General Public License v3.0](LICENSE).
