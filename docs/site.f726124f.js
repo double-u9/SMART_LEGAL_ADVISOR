@@ -20,6 +20,14 @@ books.forEach(b=>b.addEventListener('click',()=>{
   else p.textContent='كل جواب يرجع لواحد من هذني الكتب، ويقلك بأي مادة وبأي صفحة.';
 }));
 
+/* idle: lift books in turn until someone clicks */
+let touched=false;books.forEach(b=>b.addEventListener('click',()=>{touched=true;books.forEach(x=>x.classList.remove('auto'))}));
+if(!reduce){
+  let k=0;setInterval(()=>{if(touched||document.hidden)return;books.forEach(x=>x.classList.remove('auto'));books[k%books.length].classList.add('auto');k++},2200);
+  const d=document.createElement('div');d.className='dust';d.setAttribute('aria-hidden','true');
+  for(let i=0;i<14;i++){const m=document.createElement('i');m.style.left=(5+Math.random()*90)+'%';m.style.setProperty('--x',(Math.random()*60-30)+'px');m.style.animationDelay=(Math.random()*9)+'s';d.appendChild(m)}
+  document.querySelector('.shelf-wrap').appendChild(d);
+}
 /* normalization, ported from backend/utils/arabic_utils.py */
 const ALEF=/[\u0622\u0623\u0625\u0671]/, YAA=/\u0649/, TEH=/\u0629/, TAT=/\u0640/, DIA=/[\u064B-\u065F\u0670\u06D6-\u06ED\u08D3-\u08E1\u08E3-\u08FF]/;
 const esc=c=>c==='<'?'&lt;':c==='>'?'&gt;':c==='&'?'&amp;':c;
