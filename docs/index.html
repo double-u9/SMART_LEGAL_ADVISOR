@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المستشار القانوني الذكي · Smart Legal Advisor</title>
+<meta name="description" content="مساعد قانوني يعمل محلياً على جهازك، يبحث في نصوص القانون العراقي ويجيب مع ذكر المادة والكتاب والصفحة.">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%238b2a1f'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle' fill='%23f4ecd8' font-family='serif'%3E%C2%A7%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><span class="seal" aria-hidden="true">§</span><span>المستشار القانوني الذكي</span></a>
+  <nav>
+    <a href="#how">كيف يعمل</a>
+    <a href="#try">جرّب التطبيع</a>
+    <a href="#books">الكتب</a>
+    <a href="#run">التشغيل</a>
+  </nav>
+  <a class="src" href="https://github.com/double-u9/SMART_LEGAL_ADVISOR">المصدر ↗</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="kicker">مساعد مرجعي للقانون العراقي · يعمل محلياً</p>
+      <h1>اسأل بلغتك،<br><span>واقرأ الجواب مع مادّته.</span></h1>
+      <p class="lead">يبحث المستشار في نصوص القوانين، يرتّب أقرب المواد إلى سؤالك، ثم يكتب جواباً يذكر اسم القانون ورقم المادة والصفحة. كل ذلك على جهازك: نموذج لغوي عبر Ollama وقاعدة متجهات Qdrant، بلا خدمات سحابية.</p>
+      <div class="cta">
+        <a class="btn ink" href="https://github.com/double-u9/SMART_LEGAL_ADVISOR">افتح المستودع</a>
+        <a class="btn line" href="#run">شغّله على جهازك</a>
+      </div>
+    </div>
+
+    <figure class="deed" aria-label="شكل الجواب كما يطلبه المستشار من النموذج">
+      <div class="deed-head">
+        <span>ورقة جواب</span>
+        <span class="num">رقم ١</span>
+      </div>
+      <p class="q"><b>السؤال:</b> <span id="typedQ"></span><span class="caret" aria-hidden="true"></span></p>
+      <ol class="trail" id="trail">
+        <li data-step="0"><i>١</i> تطبيع النص العربي</li>
+        <li data-step="1"><i>٢</i> بحث هجين: كلمات + معنى · ٤٠ مقطعاً</li>
+        <li data-step="2"><i>٣</i> إعادة ترتيب · أفضل ٤ مقاطع</li>
+        <li data-step="3"><i>٤</i> استخراج الإسناد</li>
+        <li data-step="4"><i>٥</i> كتابة الجواب من النصوص فقط</li>
+      </ol>
+      <div class="cite-format">
+        <span class="lbl">صيغة الإسناد في كل جواب</span>
+        <code>【المادة: X — قانون Y】</code>
+      </div>
+      <div class="stamp" id="stamp" aria-hidden="true">مُسنَد</div>
+      <figcaption>مثال توضيحي لمسار السؤال. هذه الصفحة لا تتصل بالمستشار ولا تعطي جواباً قانونياً.</figcaption>
+    </figure>
+  </section>
+
+  <section id="how" class="block">
+    <h2><span class="n">أولاً</span> من السؤال إلى الجواب</h2>
+    <div class="steps">
+      <article>
+        <h3>استعلام</h3>
+        <p>يُفحص السؤال (حتى ٢٠٠٠ حرف) ويُطبَّع: الألف والياء والتاء المربوطة والتشكيل والتطويل.</p>
+      </article>
+      <article>
+        <h3>استرجاع</h3>
+        <p>بحث بالكلمات المفتاحية BM25 وبحث دلالي بنموذج BGE-M3، يُدمجان بطريقة Reciprocal Rank Fusion.</p>
+      </article>
+      <article>
+        <h3>إعادة ترتيب</h3>
+        <p>مُرتِّب BGE-reranker-v2-m3 يقرأ السؤال مع كل مقطع ويُبقي الأقرب.</p>
+      </article>
+      <article>
+        <h3>إسناد</h3>
+        <p>لكل مقطع كتابه ومادته وصفحته، فيظهر المصدر بجانب الجواب.</p>
+      </article>
+      <article>
+        <h3>توليد</h3>
+        <p>النموذج مقيّد بالنصوص المسترجعة. إن لم يجد الجواب فيها، يقول إنه لم يجد المعلومة.</p>
+      </article>
+    </div>
+
+    <div class="fusion">
+      <div class="col">
+        <h4>BM25</h4>
+        <p>مطابقة الكلمات بعد التطبيع وحذف «ال» وأخواتها من الكلمات الطويلة.</p>
+      </div>
+      <div class="join" aria-hidden="true">⟵ RRF ⟶</div>
+      <div class="col">
+        <h4>BGE-M3</h4>
+        <p>متجهات بطول ١٠٢٤ مخزّنة في Qdrant، تلتقط المعنى حتى لو اختلفت الألفاظ.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="try" class="block paper">
+    <h2><span class="n">ثانياً</span> جرّب تطبيع البحث</h2>
+    <p class="sub">هذا الجزء يعيد في متصفحك خطوات <code>normalize_for_search</code> نفسها من المستودع. اكتب أي نص عربي وشاهد الشكل الذي يُبحث به.</p>
+    <div class="norm">
+      <label for="normIn">النص كما يُكتب</label>
+      <textarea id="normIn" rows="3">إنَّ الأحكامَ الجزائيّــة تُطبَّق على المُدَّعى عليه</textarea>
+      <div class="chips" id="chips"></div>
+      <div class="out">
+        <span class="lbl">الشكل المطبَّع</span>
+        <p id="normOut"></p>
+      </div>
+      <div class="out">
+        <span class="lbl">كلمات BM25 بعد حذف السوابق</span>
+        <p id="tokOut" class="toks"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="books" class="block">
+    <h2><span class="n">ثالثاً</span> الكتب المذكورة في المشروع</h2>
+    <div class="shelf">
+      <div class="spine s1"><span>قانون العقوبات العراقي</span></div>
+      <div class="spine s2"><span>القانون المدني العراقي</span></div>
+      <div class="spine s3"><span>قانون الأحوال الشخصية</span></div>
+      <div class="spine s4"><span>قانون المرافعات المدنية</span></div>
+      <div class="spine s5"><span>قانون أصول المحاكمات الجزائية</span></div>
+      <div class="spine s6"><span>قانون العمل العراقي</span></div>
+    </div>
+    <p class="sub">تُقرأ ملفات PDF وتُنظَّف وتُقسَّم إلى مقاطع بين ٥٠٠ و١٢٠٠ رمز مع تداخل ١٥٠، مع دعم OCR للنصوص الممسوحة.</p>
+  </section>
+
+  <section class="block">
+    <h2><span class="n">رابعاً</span> ضمانات</h2>
+    <ul class="guards">
+      <li><b>محلي بالكامل</b> النموذج والفهرس على جهازك، ولا يُرسل السؤال إلى خدمة خارجية.</li>
+      <li><b>كشف حقن الأوامر</b> يُرفض السؤال الذي يحاول تغيير تعليمات النموذج.</li>
+      <li><b>حدّ للطلبات</b> ٣٠ طلباً في الدقيقة لكل عنوان.</li>
+      <li><b>بثّ مباشر</b> يظهر الجواب كلمة بكلمة عبر SSE.</li>
+    </ul>
+  </section>
+
+  <section class="block stack">
+    <h2><span class="n">خامساً</span> المكوّنات</h2>
+    <table>
+      <tr><th>النموذج اللغوي</th><td>Ollama محلياً</td></tr>
+      <tr><th>المتجهات</th><td>BAAI/bge-m3</td></tr>
+      <tr><th>إعادة الترتيب</th><td>BAAI/bge-reranker-v2-m3</td></tr>
+      <tr><th>قاعدة المتجهات</th><td>Qdrant عبر Docker</td></tr>
+      <tr><th>الخادم</th><td>FastAPI · Python 3.10+</td></tr>
+      <tr><th>الواجهة</th><td>Next.js 14 · Tailwind CSS · عربية من اليمين</td></tr>
+      <tr><th>بحث الكلمات</th><td>rank-bm25</td></tr>
+    </table>
+  </section>
+
+  <section id="run" class="block">
+    <h2><span class="n">سادساً</span> التشغيل</h2>
+    <p class="sub">يحتاج Python 3.10+ وNode.js 18+ وDocker وOllama.</p>
+    <ol class="run" dir="ltr">
+      <li><span>Ollama</span><code>ollama pull llama3.1</code></li>
+      <li><span>Qdrant</span><code>docker compose up -d</code></li>
+      <li><span>Backend</span><code>pip install -r requirements.txt</code></li>
+      <li><span>Ingest</span><code>python scripts/ingest_data.py</code></li>
+      <li><span>API · :8000</span><code>python -m uvicorn backend.main:app --port 8000 --reload</code></li>
+      <li><span>UI · :3000</span><code>cd frontend &amp;&amp; npm install &amp;&amp; npm run dev</code></li>
+    </ol>
+    <p class="sub">على Windows يوجد <code>start.bat</code> يشغّل الخطوات كلها.</p>
+  </section>
+
+  <aside class="warn">
+    <b>تنبيه</b>
+    <p>المستشار أداة مرجعية للبحث في النصوص، وليس استشارة قانونية. راجع محامياً مختصاً قبل أي قرار.</p>
+  </aside>
+</main>
+
+<footer>
+  <p>المستشار القانوني الذكي · من صنع محمد فراس · الترخيص AGPL-3.0 · <a href="https://github.com/double-u9/SMART_LEGAL_ADVISOR">github.com/double-u9/SMART_LEGAL_ADVISOR</a></p>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
