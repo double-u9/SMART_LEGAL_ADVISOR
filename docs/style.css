@@ -49,7 +49,7 @@ h1 span{color:var(--ox)}
 .trail li.on i{background:var(--ox);border-color:var(--ox);color:#fff}
 .cite-format{display:flex;flex-wrap:wrap;align-items:center;gap:10px;border-top:1px dashed var(--rule);padding-top:12px}
 .cite-format .lbl,.out .lbl{font-family:var(--sans);font-size:.72rem;color:var(--mute)}
-.cite-format code{direction:rtl;font-family:var(--serif);font-size:1rem;color:var(--ox);background:none}
+.cite-format code{direction:rtl;unicode-bidi:normal;font-family:var(--serif);font-size:1rem;color:var(--ox);background:none}
 .stamp{position:absolute;left:22px;bottom:58px;border:3px solid var(--ox);color:var(--ox);font-weight:700;font-size:1.3rem;padding:2px 14px;border-radius:6px;
   transform:rotate(-12deg) scale(1.6);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.6,1),opacity .2s;mix-blend-mode:multiply}
 .stamp.on{opacity:.85;transform:rotate(-12deg) scale(1)}
